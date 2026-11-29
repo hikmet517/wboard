@@ -18,6 +18,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/mman.h>
 #include <unistd.h>
 
@@ -83,7 +84,7 @@ static void
 set_layout_from_config(wb_app_t *app)
 {
     for (int i = 0; i < ARRAY_SIZE(LAYOUTS); i++) {
-        if (strcmp(app->config.layout, LAYOUTS[i]) == 0) {
+        if (strcasecmp(app->config.layout, LAYOUTS[i]) == 0) {
             wb_dropdown_set_selected(WB_DROPDOWN(app->widgets.layout_drop), i);
         }
     }

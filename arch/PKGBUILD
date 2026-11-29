@@ -1,7 +1,7 @@
 pkgname=wboard
-pkgver=r3.5347c9a
+pkgver=r8.02456d8
 pkgrel=1
-pkgdesc="A virtaul keyboard for Wayland."
+pkgdesc="A virtaul keyboard for Wayland"
 url="https://github.com/hikmet517/wboard"
 arch=('x86_64')
 license=('GPL')
@@ -17,11 +17,11 @@ pkgver() {
 
 build() {
     cd "${srcdir}/${pkgname}"
-    meson setup build --buildtype=release --prefix=/usr
-    meson compile -C build
+    meson setup --buildtype=release --prefix=/usr build/
+    meson compile -C build/
 }
 
 package() {
     cd "$srcdir/${pkgname}"
-    meson install -C build --destdir "${pkgdir}"
+    meson install --destdir "${pkgdir}" -C build/
 }

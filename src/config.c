@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 
 bool
@@ -89,13 +90,13 @@ config_load(const char *filename, wb_config_t *config)
         trim(key);
         trim(value);
 
-        if (strcmp(key, "anchor") == 0) {
+        if (strcasecmp(key, "anchor") == 0) {
             if (strlen(value) >= sizeof(tmp.anchor)) {
                 goto error;
             }
 
             strcpy(tmp.anchor, value);
-        } else if (strcmp(key, "width") == 0) {
+        } else if (strcasecmp(key, "width") == 0) {
             char *end;
             errno = 0;
             long v = strtol(value, &end, 10);
@@ -105,7 +106,7 @@ config_load(const char *filename, wb_config_t *config)
             }
 
             tmp.width = (int)v;
-        } else if (strcmp(key, "height") == 0) {
+        } else if (strcasecmp(key, "height") == 0) {
             char *end;
             errno = 0;
             long v = strtol(value, &end, 10);
@@ -115,7 +116,7 @@ config_load(const char *filename, wb_config_t *config)
             }
 
             tmp.height = (int)v;
-        } else if (strcmp(key, "layout") == 0) {
+        } else if (strcasecmp(key, "layout") == 0) {
             if (strlen(value) >= sizeof(tmp.layout)) {
                 goto error;
             }
