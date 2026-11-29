@@ -824,7 +824,7 @@ wl_registry_global(void *data, struct wl_registry *registry, uint32_t name, cons
     if (strcmp(interface, wl_compositor_interface.name) == 0) {
         app->wl_compositor = wl_registry_bind(registry, name, &wl_compositor_interface, 4);
     } else if (strcmp(interface, wl_seat_interface.name) == 0) {
-        app->wl_seat = wl_registry_bind(registry, name, &wl_seat_interface, 5);
+        app->wl_seat = wl_registry_bind(registry, name, &wl_seat_interface, 1);
         wl_seat_add_listener(app->wl_seat, &wl_seat_listener, app);
     } else if (strcmp(interface, wl_shm_interface.name) == 0) {
         app->wl_shm = wl_registry_bind(registry, name, &wl_shm_interface, 1);
