@@ -156,6 +156,17 @@ key_emit(const wb_key_t *key, const wb_xkb_t *xkb, int value)
 }
 
 
+static void
+mod_emit(wb_xkb_mod_t mod, int value)
+{
+#ifndef NDEBUG
+    printf("MOD %s: %d, keycode: %d\n", value ? "PRESS" : "RELEASE", mod.mod_index,
+           mod.keycode - 8);
+#endif
+    wb_uinput_emit_key(mod.keycode - 8, value);
+}
+
+
 static wb_xkb_mod_t
 key_get_mod(const wb_key_t *key, const wb_xkb_t *xkb, wb_xkb_mod_t *mods, int mods_size)
 {
@@ -322,26 +333,27 @@ mouse_release(wb_widget_t *widget, double x, double y)
         wb_key_t *key = &board->keys[i];
         if (wb_key_inside(key, &point) && key->state == WB_KEY_PRESSED) {
             wb_xkb_mod_t key_mod = key_get_mod(key, board->xkb, mods, mods_size);
-
-            // Press logic
-            key_emit(key, board->xkb, 1);
-            if (!wb_xkb_mod_is_valid(key_mod)) {
-                // if there is a mod key held (like shift), release it
+            if (wb_xkb_mod_is_valid(key_mod)) {
+                if (wb_xkb_mod_depressed(board->xkb, key_mod)) {
+                    // send release to all mod keys that produce that mod_index
+                    for (int j = 0; j < mods_size; j++) {
+                        if (mods[j].mod_index == key_mod.mod_index) {
+                            mod_emit(mods[j], 0);
+                        }
+                    }
+                } else {
+                    mod_emit(key_mod, 1);
+                }
+            } else {
+                key_emit(key, board->xkb, 1);
+                key_emit(key, board->xkb, 0);
+                // if a non-mod is pressed and there is a mod key held (like shift), release it
                 for (int j = 0; j < board->num_keys; j++) {
                     wb_xkb_mod_t mod = key_get_mod(&board->keys[j], board->xkb, mods, mods_size);
                     if (wb_xkb_mod_depressed(board->xkb, mod)) {
                         key_emit(&board->keys[j], board->xkb, 0);
                     }
                 }
-            }
-
-            // Release logic
-            if (wb_xkb_mod_is_valid(key_mod)) {
-                if (wb_xkb_mod_depressed(board->xkb, key_mod)) {
-                    key_emit(key, board->xkb, 0);
-                }
-            } else {
-                key_emit(key, board->xkb, 0);
             }
             key->state = WB_KEY_RELEASED;
             board->dirty = true;

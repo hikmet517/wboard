@@ -950,8 +950,6 @@ zwlr_layer_surface_configure(void *data, struct zwlr_layer_surface_v1 *surface, 
         // board
         wb_widget_set_geometry(app->widgets.board, padding, button_height + 4 * padding,
                                app->width - 2 * padding, app->height - button_height - 5 * padding);
-        wb_rect_t rect = wb_widget_get_geometry(app->widgets.board);
-        printf("configure rect: %f, %f, %f, %f\n", rect.x, rect.y, rect.width, rect.height);
     }
 
     app->configured = true;

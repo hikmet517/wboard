@@ -48,6 +48,7 @@ static const key_name_title_t KEY_TITLE_OVERRIDES[] = {
     {XKB_KEY_Control_L, "Ctrl"},
     {XKB_KEY_Super_L, "Win"},
     {XKB_KEY_Alt_L, "Alt"},
+    {XKB_KEY_Alt_R, "Alt"},
     {XKB_KEY_ISO_Level3_Shift, "Alt Gr"},
     {XKB_KEY_Super_R, "Win"},
     {XKB_KEY_Control_R, "Ctrl"},
@@ -165,31 +166,6 @@ wb_xkb_get_all_mods(const wb_xkb_t *xkb, wb_xkb_mod_t *mods_out, int mods_size)
             struct xkb_state *const state = xkb_state_new(xkb->keymap);
             assert(state);
 
-            // xkb_state_update_mask(
-            //     state, xkb_state_serialize_mods(xkb->state, XKB_STATE_MODS_DEPRESSED),
-            //     xkb_state_serialize_mods(xkb->state, XKB_STATE_MODS_LATCHED),
-            //     xkb_state_serialize_mods(xkb->state, XKB_STATE_MODS_LOCKED),
-            //     xkb_state_serialize_layout(xkb->state, XKB_STATE_LAYOUT_DEPRESSED),
-            //     xkb_state_serialize_layout(xkb->state, XKB_STATE_LAYOUT_LATCHED),
-            //     xkb_state_serialize_layout(xkb->state, XKB_STATE_LAYOUT_LOCKED));
-            //
-            // xkb_mod_mask_t s1 = xkb_state_serialize_mods(state, XKB_STATE_MODS_EFFECTIVE);
-            // xkb_state_update_key(state, key, XKB_KEY_DOWN);
-            // xkb_mod_mask_t s2 = xkb_state_serialize_mods(state, XKB_STATE_MODS_EFFECTIVE);
-            // xkb_state_update_key(state, key, XKB_KEY_UP);
-            // xkb_mod_mask_t s3 = xkb_state_serialize_mods(state, XKB_STATE_MODS_EFFECTIVE);
-            // if ((s1 != s2) || (s2 != s3) || (s1 != s3)) {
-            //     if (idx < mods_size) {
-            //         mods_out[idx++] = (wb_xkb_key_mod_t){
-            //             .keycode = key,
-            //             .mod_index = mod,
-            //         };
-            //     } else {
-            //         idx = -3;
-            //     }
-            // }
-
-
             if ((xkb_state_update_key(state, key, XKB_KEY_DOWN) &&
                  xkb_state_mod_index_is_active(state, mod, XKB_STATE_MODS_EFFECTIVE)) ||
                 (xkb_state_update_key(state, key, XKB_KEY_UP) &&
@@ -235,19 +211,6 @@ wb_xkb_get_mods(const wb_xkb_t *xkb, wb_xkb_mod_t *mods_out, int mods_size)
                 (xkb_state_update_key(state, key, XKB_KEY_UP) &&
                  !xkb_state_mod_index_is_active(state, mod, XKB_STATE_MODS_EFFECTIVE))) {
                 if (idx < mods_size) {
-                    // bool exists = false;
-                    // for (int i = 0; i < idx; i++) {
-                    //     if (mods_out[i].keycode == key) {
-                    //         exists = true;
-                    //         break;
-                    //     }
-                    // }
-                    // if (!exists) {
-                    //     mods_out[idx++] = (wb_xkb_key_mod_t){
-                    //         .keycode = key,
-                    //         .mod_index = mod,
-                    //     };
-                    // }
                     mods_out[idx++] = (wb_xkb_mod_t){
                         .keycode = key,
                         .mod_index = mod,

@@ -8,25 +8,6 @@
 #define FONT_FAMILY "sans"
 
 
-static void
-get_pango_layout_bounds(PangoLayout *layout, PangoRectangle *bounds)
-{
-    PangoRectangle ink, logical;
-
-    pango_layout_get_pixel_extents(layout, &ink, &logical);
-
-    int left = MIN(ink.x, logical.x);
-    int top = MIN(ink.y, logical.y);
-    int right = MAX(ink.x + ink.width, logical.x + logical.width);
-    int bottom = MAX(ink.y + ink.height, logical.y + logical.height);
-
-    bounds->x = left;
-    bounds->y = top;
-    bounds->width = right - left;
-    bounds->height = bottom - top;
-}
-
-
 static int
 get_optimal_font_size(PangoLayout *layout, const PangoFontDescription *font_desc, double max_width,
                       double max_height)
@@ -43,10 +24,11 @@ get_optimal_font_size(PangoLayout *layout, const PangoFontDescription *font_desc
         pango_font_description_set_size(desc, mid_size * PANGO_SCALE);
         pango_layout_set_font_description(layout, desc);
 
-        PangoRectangle bounds;
-        get_pango_layout_bounds(layout, &bounds);
+        int bound_width;
+        int bound_height;
+        pango_layout_get_pixel_size(layout, &bound_width, &bound_height);
 
-        if (bounds.width <= max_width && bounds.height <= max_height) {
+        if (bound_width <= max_width && bound_height <= max_height) {
             best_size = mid_size;
             min_size = mid_size + 1;
         } else {
@@ -82,13 +64,14 @@ wb_draw_text(cairo_t *cr, double x, double y, double width, double height, const
     double text_x = x;
     double text_y = y;
 
-    PangoRectangle bounds;
-    get_pango_layout_bounds(layout, &bounds);
+    int bound_width;
+    int bound_height;
+    pango_layout_get_pixel_size(layout, &bound_width, &bound_height);
     if (center) {
-        double x_offset = (width - bounds.width) / 2.0 - bounds.x;
+        double x_offset = (width - bound_width) / 2.0;
         text_x += x_offset;
     }
-    double y_offset = (height - bounds.height) / 2.0 - bounds.y;
+    double y_offset = (height - bound_height) / 2.0;
     text_y += y_offset;
 
     cairo_user_to_device(cr, &text_x, &text_y);
